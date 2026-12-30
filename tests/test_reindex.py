@@ -31,3 +31,17 @@ def test_reindex_falls_back_to_heading_when_no_frontmatter(tmp_path):
     (slug / "p.md").write_text("# Just A Heading\n\ncontent\n")
     n = R.reindex(slug)
     assert n == 1 and "Just A Heading" in (slug / "INDEX.md").read_text()
+
+
+def test_reindex_groups_quoted_and_bare_urls_by_path(tmp_path):
+    _page(tmp_path, "client.md", "CORS", '"https://example.org/docs/client/cors"')
+    _page(tmp_path, "server.md", "Router", "'https://example.org/docs/server/router'")
+    _page(tmp_path, "types.md", "Types", "https://example.org/docs/typedoc/index")
+
+    assert R.reindex(tmp_path) == 3
+    lines = (tmp_path / "INDEX.md").read_text().splitlines()
+    assert [line for line in lines if line.startswith(("## ", "- ["))] == [
+        "## Client", "- [CORS](client.md)",
+        "## Server", "- [Router](server.md)",
+        "## Typedoc", "- [Types](types.md)",
+    ]
