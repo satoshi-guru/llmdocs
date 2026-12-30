@@ -29,7 +29,9 @@ def _frontmatter(p: Path) -> tuple[str, str | None]:
     m = re.search(r'^title:\s*"?(.*?)"?\s*$', t, re.M)
     title = m.group(1).strip() if m else ""
     m = re.search(r'^url:\s*(\S+)', t, re.M)
-    url = m.group(1).strip() if m else None
+    url = m.group(1) if m else None
+    if url and len(url) >= 2 and url[0] in ('"', "'") and url[-1] == url[0]:
+        url = url[1:-1]
     if not title:
         m = re.search(r'^#\s+(.+)', t, re.M)
         title = m.group(1).strip() if m else p.stem.replace("-", " ").title()
